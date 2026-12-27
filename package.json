@@ -1,0 +1,8 @@
+{
+  "name": "aapka-apna-travels",
+  "private": true,
+  "version": "1.0.0",
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {"dev:web":"pnpm --filter web dev", "dev:api":"pnpm --filter api dev", "build":"pnpm -r build", "lint":"pnpm -r lint"},
+  "devDependencies": {"turbo":"^2.3.3","typescript":"^5.7.2"}
+}
