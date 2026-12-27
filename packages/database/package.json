@@ -1,0 +1,1 @@
+{"name":"@aat/database","version":"1.0.0","private":true,"scripts":{"db:generate":"prisma generate","db:migrate":"prisma migrate dev"},"dependencies":{"@prisma/client":"^6.1.0"},"devDependencies":{"prisma":"^6.1.0"}}

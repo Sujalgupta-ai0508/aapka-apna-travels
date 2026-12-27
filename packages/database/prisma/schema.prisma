@@ -1,0 +1,83 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+enum UserRole { CUSTOMER ADMIN AGENT VENDOR SUPPORT }
+enum BookingStatus { DRAFT PENDING_PAYMENT PAYMENT_VERIFIED PROCESSING CONFIRMED FAILED CANCEL_REQUESTED CANCELLED REFUND_PENDING REFUNDED }
+enum PaymentStatus { CREATED PENDING SUCCESS FAILED REFUND_PENDING REFUNDED }
+model User {
+  id String @id @default(cuid())
+  name String
+  email String? @unique
+  phone String? @unique
+  passwordHash String?
+  role UserRole @default(CUSTOMER)
+  isActive Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  bookings Booking[]
+  enquiries Enquiry[]
+  @@index([role, isActive])
+}
+model Enquiry {
+  id String @id @default(cuid())
+  userId String?
+  name String
+  phone String
+  destination String
+  budget String?
+  status String @default("NEW")
+  createdAt DateTime @default(now())
+  user User? @relation(fields:[userId],references:[id])
+  @@index([status,createdAt])
+}
+model Supplier {
+  id String @id @default(cuid())
+  name String
+  category String
+  environment String @default("sandbox")
+  isEnabled Boolean @default(false)
+  createdAt DateTime @default(now())
+  @@index([category,isEnabled])
+}
+model Booking {
+  id String @id @default(cuid())
+  bookingNumber String @unique
+  userId String
+  type String
+  status BookingStatus @default(DRAFT)
+  currency String @default("INR")
+  totalAmount Decimal @db.Decimal(12,2)
+  supplierName String?
+  supplierReference String?
+  offerSnapshot Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user User @relation(fields:[userId],references:[id])
+  payments Payment[]
+  @@index([userId,createdAt])
+  @@index([status,createdAt])
+}
+model Payment {
+  id String @id @default(cuid())
+  bookingId String
+  provider String
+  providerOrderId String? @unique
+  providerPaymentId String? @unique
+  idempotencyKey String @unique
+  amount Decimal @db.Decimal(12,2)
+  currency String @default("INR")
+  status PaymentStatus @default(CREATED)
+  verifiedAt DateTime?
+  createdAt DateTime @default(now())
+  booking Booking @relation(fields:[bookingId],references:[id])
+  @@index([bookingId,status])
+}
+model AuditLog {
+  id String @id @default(cuid())
+  actorUserId String?
+  action String
+  entityType String
+  entityId String?
+  metadata Json?
+  createdAt DateTime @default(now())
+  @@index([entityType,entityId,createdAt])
+}
